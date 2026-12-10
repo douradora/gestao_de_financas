@@ -1,0 +1,29 @@
+# Gradle e Kotlin
+.gradle/
+.kotlin/
+**/build/
+local.properties
+
+# Android Studio e arquivos locais da IDE
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Artefatos gerados
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# Credenciais e configuracoes locais
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
