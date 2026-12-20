@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.gestaoDeFinanca.core.finance.EntryType
 import com.gestaoDeFinanca.core.finance.EntrySchedule
 import com.gestaoDeFinanca.core.finance.FinanceEntry
+import com.gestaoDeFinanca.core.finance.CardBillKind
 import com.gestaoDeFinanca.core.finance.entriesForMonth
 import com.gestaoDeFinanca.core.format.AppLanguage
 import com.gestaoDeFinanca.core.format.formatMoney
@@ -83,10 +84,14 @@ private fun TransactionRow(
             Icons.Filled.ShoppingCart
         }
     }
-    val frequency = when (entry.schedule) {
+    val frequency = when {
+        entry.cardBill?.kind == CardBillKind.ACTUAL -> copy("Fatura confirmada", "Confirmed bill")
+        entry.cardBill?.kind == CardBillKind.FORECAST -> copy("Previsão de parcelas", "Installment forecast")
+        else -> when (entry.schedule) {
         EntrySchedule.ONCE -> copy("Pontual", "One-time")
         EntrySchedule.REPEATING -> copy("Mensal", "Monthly")
         EntrySchedule.TERM -> copy("${entry.durationMonths} meses", "${entry.durationMonths} months")
+        }
     }
 
     Row(

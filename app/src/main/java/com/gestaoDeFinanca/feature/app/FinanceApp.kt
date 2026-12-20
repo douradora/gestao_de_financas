@@ -39,6 +39,7 @@ import com.gestaoDeFinanca.feature.navigation.FinanceTab
 import com.gestaoDeFinanca.feature.navigation.BottomNavigationBar
 import com.gestaoDeFinanca.feature.settings.LanguageDialog
 import com.gestaoDeFinanca.feature.report.rememberMonthlyReportExporter
+import com.gestaoDeFinanca.feature.cardbill.ui.CardBillImportDialog
 
 @Composable
 fun FinanceApp() {
@@ -60,6 +61,7 @@ fun FinanceApp() {
     var showExpenseDialog by remember { mutableStateOf(false) }
     var showQuickExpenseDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showBillImport by remember { mutableStateOf(false) }
 
     val copy: (String, String) -> String = { portuguese, english ->
         localized(language, portuguese, english)
@@ -117,6 +119,7 @@ fun FinanceApp() {
                     onPreviousMonth = { selectedMonth-- },
                     onNextMonth = { selectedMonth++ },
                     onExportReport = { exportReport(selectedMonth) },
+                    onImportBill = { showBillImport = true },
                     copy = copy
                 )
             }
@@ -179,6 +182,20 @@ fun FinanceApp() {
             },
             onDismiss = { showLanguageDialog = false },
             copy = copy
+        )
+    }
+    if (showBillImport) {
+        CardBillImportDialog(
+            entries = entries,
+            selectedMonth = selectedMonth,
+            language = language,
+            copy = copy,
+            onDismiss = { showBillImport = false },
+            onImport = { updated ->
+                saveEntries(preferences, updated)
+                entries = updated
+                showBillImport = false
+            }
         )
     }
 }

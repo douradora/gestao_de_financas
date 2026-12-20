@@ -13,6 +13,14 @@ enum class EntrySchedule {
     TERM
 }
 
+enum class CardBillKind { ACTUAL, FORECAST }
+
+data class CardBillInfo(
+    val cardName: String,
+    val kind: CardBillKind,
+    val sourceMonth: Int
+)
+
 data class FinanceEntry(
     val id: Long,
     val type: EntryType,
@@ -20,7 +28,8 @@ data class FinanceEntry(
     val description: String,
     val startMonth: Int,
     val schedule: EntrySchedule,
-    val durationMonths: Int = 0
+    val durationMonths: Int = 0,
+    val cardBill: CardBillInfo? = null
 )
 
 fun currentMonthIndex(): Int {
