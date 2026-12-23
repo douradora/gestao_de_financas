@@ -33,14 +33,19 @@ import com.gestaoDeFinanca.core.finance.FinanceEntry
 import com.gestaoDeFinanca.core.finance.balanceThroughMonth
 import com.gestaoDeFinanca.core.finance.monthlyTotal
 import com.gestaoDeFinanca.core.format.AppLanguage
+import com.gestaoDeFinanca.core.format.formatMoney
 import com.gestaoDeFinanca.core.ui.Ink
 import com.gestaoDeFinanca.core.ui.LeafGreen
 import com.gestaoDeFinanca.core.ui.Mint
 import com.gestaoDeFinanca.feature.entries.ui.TransactionList
+import com.gestaoDeFinanca.feature.cards.domain.CreditCard
+import com.gestaoDeFinanca.feature.cards.domain.cardEntries
 
 @Composable
 internal fun ColumnScope.OverviewScreen(
     entries: List<FinanceEntry>,
+    recentEntries: List<FinanceEntry>,
+    cards: List<CreditCard>,
     selectedMonth: Int,
     language: AppLanguage,
     showBalance: Boolean,
@@ -134,6 +139,21 @@ internal fun ColumnScope.OverviewScreen(
         copy = copy
     )
 
+    if (cards.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(18.dp))
+        Text(
+            text = copy("Cartões no mês", "Cards this month"),
+            color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+        cards.forEach { card ->
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)) {
+                Text(card.name, color = Ink, modifier = Modifier.weight(1f))
+                Text(formatMoney(monthlyTotal(cardEntries(card), EntryType.EXPENSE, selectedMonth), language), color = Ink)
+            }
+        }
+    }
+
     Spacer(modifier = Modifier.height(18.dp))
     Row(
         modifier = Modifier
@@ -161,7 +181,7 @@ internal fun ColumnScope.OverviewScreen(
 
     Spacer(modifier = Modifier.height(8.dp))
     TransactionList(
-        entries = entries,
+        entries = recentEntries,
         selectedMonth = selectedMonth,
         language = language,
         copy = copy

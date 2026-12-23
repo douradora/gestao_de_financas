@@ -40,6 +40,11 @@ import com.gestaoDeFinanca.feature.navigation.BottomNavigationBar
 import com.gestaoDeFinanca.feature.settings.LanguageDialog
 import com.gestaoDeFinanca.feature.report.rememberMonthlyReportExporter
 import com.gestaoDeFinanca.feature.cardbill.ui.CardBillImportDialog
+import com.gestaoDeFinanca.feature.cards.data.loadCards
+import com.gestaoDeFinanca.feature.cards.data.saveCards
+import com.gestaoDeFinanca.feature.cards.domain.cardEntries
+import com.gestaoDeFinanca.feature.cards.domain.CardPurchase
+import com.gestaoDeFinanca.feature.cards.ui.CardsScreen
 
 @Composable
 fun FinanceApp() {
@@ -48,6 +53,8 @@ fun FinanceApp() {
         context.getSharedPreferences("finance_data", android.content.Context.MODE_PRIVATE)
     }
     var entries by remember { mutableStateOf(loadEntries(preferences)) }
+    var cards by remember { mutableStateOf(loadCards(preferences)) }
+    val allEntries = remember(entries, cards) { entries + cards.flatMap(::cardEntries) }
     var language by remember {
         mutableStateOf(
             preferences.getString("app_language", AppLanguage.PORTUGUESE.name)
@@ -66,12 +73,19 @@ fun FinanceApp() {
     val copy: (String, String) -> String = { portuguese, english ->
         localized(language, portuguese, english)
     }
-    val exportReport = rememberMonthlyReportExporter(entries, language, copy)
+    val exportReport = rememberMonthlyReportExporter(allEntries, language, copy)
 
     fun addEntry(entry: FinanceEntry) {
         val updatedEntries = listOf(entry) + entries
         entries = updatedEntries
         saveEntries(preferences, updatedEntries)
+    }
+
+    fun addCardPurchases(cardId: String, purchases: List<CardPurchase>) {
+        cards = cards.map { card ->
+            if (card.id == cardId) card.copy(purchases = card.purchases + purchases) else card
+        }
+        saveCards(preferences, cards)
     }
 
     Box(
@@ -89,7 +103,9 @@ fun FinanceApp() {
             Spacer(modifier = Modifier.height(12.dp))
             if (selectedTab == FinanceTab.HOME) {
                 OverviewScreen(
-                    entries = entries,
+                    entries = allEntries,
+                    recentEntries = entries,
+                    cards = cards,
                     selectedMonth = selectedMonth,
                     language = language,
                     showBalance = showBalance,
@@ -104,16 +120,35 @@ fun FinanceApp() {
                 )
             } else if (selectedTab == FinanceTab.ACTIVITY) {
                 ActivityScreen(
-                    entries = entries,
+                    entries = allEntries,
                     selectedMonth = selectedMonth,
                     language = language,
                     onPreviousMonth = { selectedMonth-- },
                     onNextMonth = { selectedMonth++ },
                     copy = copy
                 )
+            } else if (selectedTab == FinanceTab.CARDS) {
+                CardsScreen(
+                    cards = cards,
+                    selectedMonth = selectedMonth,
+                    language = language,
+                    onPreviousMonth = { selectedMonth-- },
+                    onNextMonth = { selectedMonth++ },
+                    onAddCard = { card ->
+                        cards = cards + card
+                        saveCards(preferences, cards)
+                    },
+                    onAddPurchase = { cardId, purchase ->
+                        addCardPurchases(cardId, listOf(purchase))
+                    },
+                    onImportPurchases = { cardId, purchases ->
+                        addCardPurchases(cardId, purchases)
+                    },
+                    copy = copy
+                )
             } else {
                 BudgetScreen(
-                    entries = entries,
+                    entries = allEntries,
                     selectedMonth = selectedMonth,
                     language = language,
                     onPreviousMonth = { selectedMonth-- },

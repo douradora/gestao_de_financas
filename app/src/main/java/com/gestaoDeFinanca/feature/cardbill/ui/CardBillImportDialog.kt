@@ -115,6 +115,10 @@ internal fun CardBillImportDialog(
                     "Selecione o mês de vencimento e use sempre o mesmo nome para cada cartão.",
                     "Select the due month and always use the same name for each card."
                 ))
+                Text(copy(
+                    "Faturas importadas são despesas separadas das compras em Gastos Cartão e podem duplicar valores.",
+                    "Imported bills are separate from Card spending purchases and may double-count amounts."
+                ))
                 Row {
                     TextButton(onClick = { month-- }, enabled = !busy) { Text("‹") }
                     Text(monthLabel(month, localeFor(language)), modifier = Modifier.weight(1f))

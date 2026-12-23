@@ -4,15 +4,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
@@ -34,7 +35,7 @@ import com.gestaoDeFinanca.core.ui.Ink
 import com.gestaoDeFinanca.core.ui.LeafGreen
 import com.gestaoDeFinanca.core.ui.Muted
 
-internal enum class FinanceTab { HOME, ACTIVITY, BUDGET }
+internal enum class FinanceTab { HOME, ACTIVITY, CARDS, BUDGET }
 
 @Composable
 internal fun BottomNavigationBar(
@@ -54,12 +55,13 @@ internal fun BottomNavigationBar(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 5.dp),
+                .padding(horizontal = 4.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomItem(Icons.Filled.Home, localized(language, "Início", "Home"), selectedTab == FinanceTab.HOME) { onTabClick(FinanceTab.HOME) }
             BottomItem(Icons.Filled.BarChart, localized(language, "Atividade", "Activity"), selectedTab == FinanceTab.ACTIVITY) { onTabClick(FinanceTab.ACTIVITY) }
+            BottomItem(Icons.Filled.CreditCard, localized(language, "Gastos Cartão", "Card spending"), selectedTab == FinanceTab.CARDS) { onTabClick(FinanceTab.CARDS) }
             BottomItem(Icons.Filled.PieChart, localized(language, "Orçamento", "Budget"), selectedTab == FinanceTab.BUDGET) { onTabClick(FinanceTab.BUDGET) }
             BottomItem(Icons.Filled.Settings, localized(language, "Ajustes", "Settings"), false, onSettingsClick)
         }
@@ -67,7 +69,7 @@ internal fun BottomNavigationBar(
 }
 
 @Composable
-private fun BottomItem(
+private fun RowScope.BottomItem(
     icon: ImageVector,
     label: String,
     selected: Boolean,
@@ -75,7 +77,7 @@ private fun BottomItem(
 ) {
     Column(
         modifier = Modifier
-            .width(68.dp)
+            .weight(1f)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 3.dp),
